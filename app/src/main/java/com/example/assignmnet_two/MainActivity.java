@@ -5,7 +5,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowInsets;
-import android.widget.Toast;
 
 import androidx.activity.ComponentActivity;
 
@@ -44,6 +43,6 @@ public class MainActivity extends ComponentActivity {
     }
 
     public void onClickLeaderboard() {
-        Toast.makeText(this, R.string.leaderboard, Toast.LENGTH_SHORT).show();
+        startActivity(new Intent(this, LeaderboardActivity.class));
     }
 }

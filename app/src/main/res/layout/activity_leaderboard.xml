@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/white"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:contentDescription="@string/app_name"
+        android:scaleType="centerInside"
+        android:src="@drawable/img_wakamole_text" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:text="@string/leaderboard"
+        android:textAppearance="@android:style/TextAppearance.Material.Headline"
+        android:textColor="@color/player_purple" />
+
+    <LinearLayout
+        android:id="@+id/leaderboard_rows"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_margin="20dp"
+        android:layout_weight="9"
+        android:orientation="vertical">
+
+        <LinearLayout style="@style/LeaderboardRow">
+
+            <ImageView
+                android:id="@+id/iv_leaderboard_avatar1"
+                style="@style/LeaderboardAvatar" />
+
+            <TextView
+                android:id="@+id/tv_leaderboard_name1"
+                style="@style/LeaderboardName" />
+
+            <TextView
+                android:id="@+id/tv_leaderboard_score1"
+                style="@style/LeaderboardScore" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/LeaderboardRow">
+
+            <ImageView
+                android:id="@+id/iv_leaderboard_avatar2"
+                style="@style/LeaderboardAvatar" />
+
+            <TextView
+                android:id="@+id/tv_leaderboard_name2"
+                style="@style/LeaderboardName" />
+
+            <TextView
+                android:id="@+id/tv_leaderboard_score2"
+                style="@style/LeaderboardScore" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/LeaderboardRow">
+
+            <ImageView
+                android:id="@+id/iv_leaderboard_avatar3"
+                style="@style/LeaderboardAvatar" />
+
+            <TextView
+                android:id="@+id/tv_leaderboard_name3"
+                style="@style/LeaderboardName" />
+
+            <TextView
+                android:id="@+id/tv_leaderboard_score3"
+                style="@style/LeaderboardScore" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/LeaderboardRow">
+
+            <ImageView
+                android:id="@+id/iv_leaderboard_avatar4"
+                style="@style/LeaderboardAvatar" />
+
+            <TextView
+                android:id="@+id/tv_leaderboard_name4"
+                style="@style/LeaderboardName" />
+
+            <TextView
+                android:id="@+id/tv_leaderboard_score4"
+                style="@style/LeaderboardScore" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/LeaderboardRow">
+
+            <ImageView
+                android:id="@+id/iv_leaderboard_avatar5"
+                style="@style/LeaderboardAvatar" />
+
+            <TextView
+                android:id="@+id/tv_leaderboard_name5"
+                style="@style/LeaderboardName" />
+
+            <TextView
+                android:id="@+id/tv_leaderboard_score5"
+                style="@style/LeaderboardScore" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_leaderboard_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:text="@string/leaderboard_empty"
+            android:textAppearance="@android:style/TextAppearance.Medium"
+            android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

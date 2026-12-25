@@ -1,5 +1,6 @@
 package com.example.assignmnet_two;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.EditText;
@@ -17,6 +18,7 @@ public class PlayerActivity extends ComponentActivity {
     private EditText et_playername;
     private RadioGroup rg_avatar;
     private int finalScore;
+    private Leaderboard leaderboardInstance;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -27,11 +29,16 @@ public class PlayerActivity extends ComponentActivity {
         tv_playerscore = findViewById(R.id.tv_playerscore);
         et_playername = findViewById(R.id.et_playername);
         rg_avatar = findViewById(R.id.rg_avator);
+        leaderboardInstance = Leaderboard.getInstance();
         finalScore = getIntent().getIntExtra(EXTRA_SCORE, 0);
         tv_playerscore.setText(getString(R.string.game_score, finalScore));
     }
 
     public void onclickSubmit(View view) {
+        if (isFinishing()) {
+            return;
+        }
+
         String name = et_playername.getText().toString().trim();
         if (name.isEmpty()) {
             et_playername.setError(getString(R.string.enter_name));
@@ -58,10 +65,11 @@ public class PlayerActivity extends ComponentActivity {
             return;
         }
 
+        // Only submit once, even if the button is tapped twice.
+        view.setEnabled(false);
         Player player = new Player(name, getDrawable(avatar), finalScore);
-        // Preview the entry until the leaderboard is connected.
-        String preview = getString(R.string.player_preview,
-                player.getPlayerName(), player.getPlayerScore());
-        Toast.makeText(this, preview, Toast.LENGTH_SHORT).show();
+        leaderboardInstance.updateLeaderboard(player);
+        startActivity(new Intent(this, LeaderboardActivity.class));
+        finish();
     }
 }

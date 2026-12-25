@@ -16,5 +16,6 @@
     <string name="avatar_pink">Pink</string>
     <string name="submit">Submit</string>
     <string name="choose_avatar">Choose an avatar colour</string>
-    <string name="player_preview">%1$s · Score: %2$d</string>
+    <string name="leaderboard_name">%1$s scored:</string>
+    <string name="leaderboard_empty">No scores yet</string>
 </resources>
