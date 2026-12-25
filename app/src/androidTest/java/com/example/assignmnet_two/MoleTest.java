@@ -22,8 +22,10 @@ public class MoleTest {
     public void visibilityChangesOnlyTheSelectedHole() {
         try (ActivityScenario<GameActivity> scenario = ActivityScenario.launch(GameActivity.class)) {
             scenario.onActivity(activity -> {
-                ImageView hole = activity.findViewById(R.id.iv_without_mole_05);
-                ImageView neighbour = activity.findViewById(R.id.iv_without_mole_06);
+                // Use a separate board so the live game cannot change the test images.
+                View board = activity.getLayoutInflater().inflate(R.layout.activity_game, null);
+                ImageView hole = board.findViewById(R.id.iv_without_mole_05);
+                ImageView neighbour = board.findViewById(R.id.iv_without_mole_06);
                 hole.setImageResource(R.drawable.img_with_mole);
                 Mole mole = new Mole(4, hole);
 
