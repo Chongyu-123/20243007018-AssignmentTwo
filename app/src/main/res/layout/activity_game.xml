@@ -56,15 +56,18 @@
 
         <ImageView
             android:id="@+id/iv_without_mole_01"
+            android:contentDescription="@string/mole_hole"
             style="@style/MoleHole" />
 
         <!-- The layout diagram uses the v_ prefix for the second hole. -->
         <ImageView
             android:id="@+id/v_without_mole_02"
+            android:contentDescription="@string/mole_hole"
             style="@style/MoleHole" />
 
         <ImageView
             android:id="@+id/iv_without_mole_03"
+            android:contentDescription="@string/mole_hole"
             style="@style/MoleHole" />
 
     </LinearLayout>
@@ -77,14 +80,17 @@
 
         <ImageView
             android:id="@+id/iv_without_mole_04"
+            android:contentDescription="@string/mole_hole"
             style="@style/MoleHole" />
 
         <ImageView
             android:id="@+id/iv_without_mole_05"
+            android:contentDescription="@string/mole_hole"
             style="@style/MoleHole" />
 
         <ImageView
             android:id="@+id/iv_without_mole_06"
+            android:contentDescription="@string/mole_hole"
             style="@style/MoleHole" />
 
     </LinearLayout>
@@ -97,14 +103,17 @@
 
         <ImageView
             android:id="@+id/iv_without_mole_07"
+            android:contentDescription="@string/mole_hole"
             style="@style/MoleHole" />
 
         <ImageView
             android:id="@+id/iv_without_mole_08"
+            android:contentDescription="@string/mole_hole"
             style="@style/MoleHole" />
 
         <ImageView
             android:id="@+id/iv_without_mole_09"
+            android:contentDescription="@string/mole_hole"
             style="@style/MoleHole" />
 
     </LinearLayout>

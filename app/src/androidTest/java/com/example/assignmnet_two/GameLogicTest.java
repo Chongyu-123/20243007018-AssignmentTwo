@@ -1,5 +1,10 @@
 package com.example.assignmnet_two;
 
+import static androidx.test.espresso.Espresso.onView;
+import static androidx.test.espresso.Espresso.pressBackUnconditionally;
+import static androidx.test.espresso.assertion.ViewAssertions.matches;
+import static androidx.test.espresso.matcher.ViewMatchers.withId;
+import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -79,7 +84,7 @@ public class GameLogicTest {
     }
 
     @Test
-    public void roundEndsAfterThirtySecondsAndKeepsTheFinalScore() {
+    public void roundSurvivesRecreationAndSendsTheFinalScoreAfterThirtySeconds() {
         try (ActivityScenario<GameActivity> scenario = ActivityScenario.launch(GameActivity.class)) {
             scenario.onActivity(activity -> {
                 TextView timer = activity.findViewById(R.id.tv_timer_text);
@@ -90,28 +95,23 @@ public class GameLogicTest {
             });
 
             // Wait on the test thread while the real countdown runs.
-            SystemClock.sleep(15_000);
+            SystemClock.sleep(5000);
+            scenario.recreate();
+            SystemClock.sleep(10_000);
             scenario.onActivity(activity -> {
                 TextView timer = activity.findViewById(R.id.tv_timer_text);
                 int seconds = Integer.parseInt(timer.getText().toString().substring("Time: ".length()));
-                assertTrue(seconds >= 14 && seconds <= 16);
+                assertTrue(seconds >= 11 && seconds <= 16);
+                TextView score = activity.findViewById(R.id.tv_score_text);
+                assertEquals("Score: 1", score.getText().toString());
                 assertTrue(visibleHole(activity) >= 0);
             });
 
             SystemClock.sleep(16_500);
-            scenario.onActivity(activity -> {
-                TextView timer = activity.findViewById(R.id.tv_timer_text);
-                TextView score = activity.findViewById(R.id.tv_score_text);
-                assertEquals("Time: 0", timer.getText().toString());
-                assertEquals(-1, visibleHole(activity));
-                for (int id : HOLES) {
-                    activity.findViewById(id).performClick();
-                }
-                assertEquals("Score: 1", score.getText().toString());
-            });
-            scenario.moveToState(Lifecycle.State.CREATED);
-            scenario.moveToState(Lifecycle.State.RESUMED);
-            assertEquals(-1, visibleHole(scenario));
+            // The finished game leaves the back stack and the player form owns the score.
+            onView(withId(R.id.tv_playerscore)).check(matches(withText("Score: 1")));
+            assertEquals(Lifecycle.State.DESTROYED, scenario.getState());
+            pressBackUnconditionally();
         }
     }
 

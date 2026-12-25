@@ -2,15 +2,17 @@ package com.example.assignmnet_two;
 
 import android.content.Context;
 import android.content.Intent;
+import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleEventObserver;
-import androidx.lifecycle.LifecycleOwner;
+import androidx.savedstate.SavedStateRegistry;
 
 import java.util.ArrayList;
 import java.util.Random;
@@ -22,6 +24,7 @@ public class GameLogic {
 
     private int currentScore = 0;
     private int timeRemaining = (int) (GAME_DURATION / 1000);
+    private long roundEndsAt;
     private int currentMoleIndex = -1;
     private final Handler moleHandler = new Handler(Looper.getMainLooper());
     private CountDownTimer gameTimer;
@@ -63,7 +66,7 @@ public class GameLogic {
             Mole mole = new Mole(i, moleImageViews.get(i));
             moles.add(mole);
             mole.getImageView().setOnClickListener(view -> {
-                if (isGameRunning && mole.isVisible()) {
+                if (isGameRunning && mole.isVisible() && SystemClock.elapsedRealtime() < roundEndsAt) {
                     // Hide immediately so a second tap cannot score the same mole.
                     hideMole();
                     currentScore++;
@@ -72,22 +75,36 @@ public class GameLogic {
             });
         }
 
-        // Leaving the screen stops the mole loop, but does not reset the round.
-        if (context instanceof LifecycleOwner) {
-            Lifecycle lifecycle = ((LifecycleOwner) context).getLifecycle();
-            lifecycle.addObserver((LifecycleEventObserver) (source, event) -> {
-                if (event == Lifecycle.Event.ON_START) {
+        if (context instanceof GameActivity) {
+            GameActivity game = (GameActivity) context;
+            restoreRound(game.getSavedStateRegistry());
+            game.getLifecycle().addObserver((LifecycleEventObserver) (source, event) -> {
+                if (event == Lifecycle.Event.ON_RESUME) {
                     startGame();
-                } else if (event == Lifecycle.Event.ON_RESUME && timeRemaining == 0) {
-                    // The countdown may have finished while the app was in the background.
-                    showPlayerScreen();
-                } else if (event == Lifecycle.Event.ON_STOP) {
+                } else if (event == Lifecycle.Event.ON_PAUSE) {
                     stopMoleLoop();
-                } else if (event == Lifecycle.Event.ON_DESTROY && gameTimer != null) {
-                    gameTimer.cancel();
+                    if (gameTimer != null) {
+                        gameTimer.cancel();
+                        gameTimer = null;
+                    }
                 }
             });
         }
+    }
+
+    // Save a fixed deadline so rotating the screen cannot restart the countdown.
+    private void restoreRound(SavedStateRegistry registry) {
+        Bundle saved = registry.consumeRestoredStateForKey("round");
+        if (saved != null) {
+            currentScore = saved.getInt("score");
+            roundEndsAt = saved.getLong("deadline");
+        }
+        registry.registerSavedStateProvider("round", () -> {
+            Bundle state = new Bundle();
+            state.putInt("score", currentScore);
+            state.putLong("deadline", roundEndsAt);
+            return state;
+        });
     }
 
     public void startGame() {
@@ -104,8 +121,13 @@ public class GameLogic {
         if (gameTimer != null) {
             return;
         }
-        timerTextView.setText(context.getString(R.string.game_time, timeRemaining));
-        gameTimer = new CountDownTimer(GAME_DURATION, 1000L) {
+        long now = SystemClock.elapsedRealtime();
+        if (roundEndsAt == 0) {
+            roundEndsAt = now + GAME_DURATION;
+        }
+        // Time spent away from the game still counts towards the 30 seconds.
+        long remaining = Math.max(0, roundEndsAt - now);
+        gameTimer = new CountDownTimer(remaining, 1000L) {
             @Override
             public void onTick(long millisUntilFinished) {
                 // Round up so the last fraction of a second still shows 1.
@@ -140,7 +162,8 @@ public class GameLogic {
     }
 
     private void startMoleLoop() {
-        moleHandler.post(moleRunnable);
+        // Show the first mole immediately on the main thread.
+        moleRunnable.run();
     }
 
     private void stopMoleLoop() {

@@ -6,6 +6,9 @@
     <string name="initial_score">Score: 0</string>
     <string name="game_time">Time: %1$d</string>
     <string name="game_score">Score: %1$d</string>
+    <string name="mole_hole">Mole hole</string>
+    <string name="empty_hole">Empty hole %1$d</string>
+    <string name="visible_mole">Mole in hole %1$d</string>
     <string name="enter_name">Enter name</string>
     <string name="avatar_colour">Avatar Colour</string>
     <string name="avatar_grey">Grey</string>

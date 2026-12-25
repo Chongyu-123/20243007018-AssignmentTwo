@@ -2,6 +2,8 @@
 <resources>
 
     <style name="Theme.Assignmnet_Two" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- Each activity supplies its own full-screen white background. -->
+        <item name="android:windowBackground">@null</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:statusBarColor">@color/menu_purple</item>
     </style>
@@ -13,7 +15,6 @@
         <item name="android:padding">2dp</item>
         <item name="android:scaleType">centerInside</item>
         <item name="android:src">@drawable/img_without_mole</item>
-        <item name="android:contentDescription">@null</item>
     </style>
 
     <style name="AvatarOption">
@@ -37,7 +38,6 @@
         <item name="android:layout_height">match_parent</item>
         <item name="android:layout_weight">1</item>
         <item name="android:scaleType">fitCenter</item>
-        <item name="android:contentDescription">@null</item>
     </style>
 
     <style name="LeaderboardName">

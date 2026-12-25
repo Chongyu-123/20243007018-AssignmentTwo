@@ -30,5 +30,7 @@ public class Mole {
         isVisible = visible;
         // Keep the hole on screen even when the mole is hidden.
         imageView.setImageResource(visible ? R.drawable.img_with_mole : R.drawable.img_without_mole);
+        int description = visible ? R.string.visible_mole : R.string.empty_hole;
+        imageView.setContentDescription(imageView.getContext().getString(description, index + 1));
     }
 }

@@ -2,13 +2,17 @@ package com.example.assignmnet_two;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.KeyEvent;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.ComponentActivity;
+import androidx.core.content.ContextCompat;
 
 /** Collects the player's name and avatar after the countdown ends. */
 public class PlayerActivity extends ComponentActivity {
@@ -32,6 +36,24 @@ public class PlayerActivity extends ComponentActivity {
         leaderboardInstance = Leaderboard.getInstance();
         finalScore = getIntent().getIntExtra(EXTRA_SCORE, 0);
         tv_playerscore.setText(getString(R.string.game_score, finalScore));
+
+        // Keep the avatar choices and Submit button accessible after typing.
+        et_playername.setOnEditorActionListener((view, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE
+                    || (event != null && event.getKeyCode() == KeyEvent.KEYCODE_ENTER)) {
+                hideKeyboard();
+                return true;
+            }
+            return false;
+        });
+        rg_avatar.setOnCheckedChangeListener((group, checkedId) -> hideKeyboard());
+    }
+
+    private void hideKeyboard() {
+        InputMethodManager keyboard = getSystemService(InputMethodManager.class);
+        if (keyboard != null) {
+            keyboard.hideSoftInputFromWindow(et_playername.getWindowToken(), 0);
+        }
     }
 
     public void onclickSubmit(View view) {
@@ -67,7 +89,7 @@ public class PlayerActivity extends ComponentActivity {
 
         // Only submit once, even if the button is tapped twice.
         view.setEnabled(false);
-        Player player = new Player(name, getDrawable(avatar), finalScore);
+        Player player = new Player(name, ContextCompat.getDrawable(this, avatar), finalScore);
         leaderboardInstance.updateLeaderboard(player);
         startActivity(new Intent(this, LeaderboardActivity.class));
         finish();

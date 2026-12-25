@@ -7,6 +7,7 @@ import android.view.View;
 import android.view.WindowInsets;
 
 import androidx.activity.ComponentActivity;
+import androidx.activity.OnBackPressedCallback;
 
 /** Entry screen for Whack-a-Mole. */
 public class MainActivity extends ComponentActivity {
@@ -15,6 +16,14 @@ public class MainActivity extends ComponentActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         applyStatusBar(findViewById(android.R.id.content));
+
+        // Back at the root finishes the menu instead of just moving it to the background.
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                finish();
+            }
+        });
     }
 
     static void applyStatusBar(View content) {
