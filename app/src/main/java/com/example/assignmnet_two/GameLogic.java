@@ -1,6 +1,7 @@
 package com.example.assignmnet_two;
 
 import android.content.Context;
+import android.os.CountDownTimer;
 import android.os.Handler;
 import android.os.Looper;
 import android.widget.ImageView;
@@ -13,12 +14,16 @@ import androidx.lifecycle.LifecycleOwner;
 import java.util.ArrayList;
 import java.util.Random;
 
-/** Controls which mole is visible on the game board. */
+/** Runs one timed round and updates the board and score. */
 public class GameLogic {
     private static final long MOLE_DISPLAY_TIME = 1000L;
+    private static final long GAME_DURATION = 30_000L;
 
+    private int currentScore = 0;
+    private int timeRemaining = (int) (GAME_DURATION / 1000);
     private int currentMoleIndex = -1;
     private final Handler moleHandler = new Handler(Looper.getMainLooper());
+    private CountDownTimer gameTimer;
     private final Random random = new Random();
     private final ArrayList<Mole> moles = new ArrayList<>();
     private final TextView scoreTextView;
@@ -54,10 +59,19 @@ public class GameLogic {
         timerTextView = timerText;
 
         for (int i = 0; i < moleImageViews.size(); i++) {
-            moles.add(new Mole(i, moleImageViews.get(i)));
+            Mole mole = new Mole(i, moleImageViews.get(i));
+            moles.add(mole);
+            mole.getImageView().setOnClickListener(view -> {
+                if (isGameRunning && mole.isVisible()) {
+                    // Hide immediately so a second tap cannot score the same mole.
+                    hideMole();
+                    currentScore++;
+                    updateScoreText();
+                }
+            });
         }
 
-        // Run only while the game screen is visible.
+        // Leaving the screen stops the mole loop, but does not reset the round.
         if (context instanceof LifecycleOwner) {
             Lifecycle lifecycle = ((LifecycleOwner) context).getLifecycle();
             lifecycle.addObserver((LifecycleEventObserver) (source, event) -> {
@@ -65,17 +79,44 @@ public class GameLogic {
                     startGame();
                 } else if (event == Lifecycle.Event.ON_STOP) {
                     stopMoleLoop();
+                } else if (event == Lifecycle.Event.ON_DESTROY && gameTimer != null) {
+                    gameTimer.cancel();
                 }
             });
         }
     }
 
     public void startGame() {
-        if (isGameRunning) {
+        if (isGameRunning || timeRemaining == 0) {
             return;
         }
         isGameRunning = true;
+        updateScoreText();
+        startTimer();
         startMoleLoop();
+    }
+
+    public void startTimer() {
+        if (gameTimer != null) {
+            return;
+        }
+        timerTextView.setText(context.getString(R.string.game_time, timeRemaining));
+        gameTimer = new CountDownTimer(GAME_DURATION, 1000L) {
+            @Override
+            public void onTick(long millisUntilFinished) {
+                // Round up so the last fraction of a second still shows 1.
+                timeRemaining = (int) ((millisUntilFinished + 999) / 1000);
+                timerTextView.setText(context.getString(R.string.game_time, timeRemaining));
+            }
+
+            @Override
+            public void onFinish() {
+                timeRemaining = 0;
+                stopMoleLoop();
+                timerTextView.setText(context.getString(R.string.game_time, timeRemaining));
+            }
+        };
+        gameTimer.start();
     }
 
     private void startMoleLoop() {
@@ -86,6 +127,7 @@ public class GameLogic {
         isGameRunning = false;
         moleHandler.removeCallbacks(moleRunnable);
         hideMole();
+        currentMoleIndex = -1;
     }
 
     private void showMole(int index) {
@@ -96,8 +138,12 @@ public class GameLogic {
 
     private void hideMole() {
         if (currentMoleIndex != -1) {
+            // Remember the last position until the next hole has been chosen.
             moles.get(currentMoleIndex).setVisible(false);
-            currentMoleIndex = -1;
         }
+    }
+
+    private void updateScoreText() {
+        scoreTextView.setText(context.getString(R.string.game_score, currentScore));
     }
 }

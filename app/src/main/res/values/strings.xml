@@ -4,4 +4,6 @@
     <string name="leaderboard">Leaderboard</string>
     <string name="initial_timer">Timer: 0</string>
     <string name="initial_score">Score: 0</string>
+    <string name="game_time">Time: %1$d</string>
+    <string name="game_score">Score: %1$d</string>
 </resources>
