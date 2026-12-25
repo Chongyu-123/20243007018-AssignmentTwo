@@ -1,6 +1,7 @@
 package com.example.assignmnet_two;
 
 import android.content.Context;
+import android.content.Intent;
 import android.os.CountDownTimer;
 import android.os.Handler;
 import android.os.Looper;
@@ -77,6 +78,9 @@ public class GameLogic {
             lifecycle.addObserver((LifecycleEventObserver) (source, event) -> {
                 if (event == Lifecycle.Event.ON_START) {
                     startGame();
+                } else if (event == Lifecycle.Event.ON_RESUME && timeRemaining == 0) {
+                    // The countdown may have finished while the app was in the background.
+                    showPlayerScreen();
                 } else if (event == Lifecycle.Event.ON_STOP) {
                     stopMoleLoop();
                 } else if (event == Lifecycle.Event.ON_DESTROY && gameTimer != null) {
@@ -114,9 +118,25 @@ public class GameLogic {
                 timeRemaining = 0;
                 stopMoleLoop();
                 timerTextView.setText(context.getString(R.string.game_time, timeRemaining));
+                showPlayerScreen();
             }
         };
         gameTimer.start();
+    }
+
+    private void showPlayerScreen() {
+        if (!(context instanceof GameActivity)) {
+            return;
+        }
+        GameActivity game = (GameActivity) context;
+        if (game.isFinishing() || game.getLifecycle().getCurrentState() != Lifecycle.State.RESUMED) {
+            return;
+        }
+
+        Intent intent = new Intent(game, PlayerActivity.class);
+        intent.putExtra(PlayerActivity.EXTRA_SCORE, currentScore);
+        game.startActivity(intent);
+        game.finish(); // Back from the player screen returns to the main menu.
     }
 
     private void startMoleLoop() {
