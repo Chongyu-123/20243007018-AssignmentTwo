@@ -1,5 +1,6 @@
 package com.example.assignmnet_two;
 
+import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
@@ -14,11 +15,13 @@ public class MainActivity extends ComponentActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        applyStatusBar(findViewById(android.R.id.content));
+    }
 
+    static void applyStatusBar(View content) {
         // Android 15 and later draw the app behind the transparent status bar.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-            View content = findViewById(android.R.id.content);
-            content.setBackgroundColor(getColor(R.color.menu_purple));
+            content.setBackgroundColor(content.getContext().getColor(R.color.menu_purple));
             content.setOnApplyWindowInsetsListener((view, insets) -> {
                 int top = insets.getInsets(WindowInsets.Type.statusBars()).top;
                 view.setPadding(0, top, 0, 0);
@@ -37,7 +40,7 @@ public class MainActivity extends ComponentActivity {
     }
 
     public void onClickPlay() {
-        Toast.makeText(this, R.string.play_game, Toast.LENGTH_SHORT).show();
+        startActivity(new Intent(this, GameActivity.class));
     }
 
     public void onClickLeaderboard() {
